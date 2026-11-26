@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A BCA student's complete guide to DNS: how a domain name becomes an IP address, how DNS works step by step, and what A, AAAA, MX, TXT and CNAME zone records do.">
+  <title>About DNS and DNS Zone Records — Om Bdr Adhikari</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Sticky navigation -->
+  <header class="site-header">
+    <nav class="container navbar" aria-label="Main navigation">
+      <a class="brand" href="index.html">Om Bdr Adhikari<span class="brand-dot">.</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="blog.html" aria-current="page">Blog</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="post">
+    <!-- Post title -->
+    <header class="container post-header">
+      <span class="card-label">Blog post · Learning notes</span>
+      <h1>About DNS and how it works and DNS Zone records(Mx,A,AAA,txt,Cname)</h1>
+      <p class="lead">A simple, step-by-step explanation written while I was learning how to publish my first website — from typing an address in the browser to reading the records that make a domain work.</p>
+      <p class="post-meta">Published 2026 · By Om Bdr Adhikari · BCA student, Nepal · 8 min read</p>
+    </header>
+
+    <div class="container">
+      <!-- Table of contents -->
+      <nav class="toc" aria-label="Table of contents">
+        <h2>Table of contents</h2>
+        <ol>
+          <li><a href="#introduction">Introduction</a></li>
+          <li><a href="#how-it-works">How DNS Works — With a Diagram</a></li>
+          <li><a href="#zone-records">DNS Zone Records and Their Types</a></li>
+          <li><a href="#differences">Differences Between Zone Record Types</a></li>
+          <li><a href="#importance">Importance of DNS</a></li>
+          <li><a href="#conclusion">Conclusion</a></li>
+        </ol>
+      </nav>
+
+      <article>
+        <!-- Section 1 -->
+        <section class="post-section" id="introduction">
+          <h2>Introduction</h2>
+          <p>My name is Om Bahadur Adhikari. I am 21 years old, I live in Nepal, and I am currently studying BCA (Bachelor of Computer Applications). I started this blog because I wanted to document my journey of building and publishing my first website. When I began, I mostly thought about HTML, CSS and how to make a page look good. Then I bought a domain name and opened its settings page, and I found a list of strange rows with letters like A, AAAA, MX, TXT and CNAME. I realised that the thing I found most confusing was also the thing that made my website reachable at all. That is why I started this project and why this first post is about DNS.</p>
+
+          <p>By the end of this post, I want you to be able to do a few concrete things: explain what DNS is in one simple sentence, follow a name lookup from your browser to an IP address, read a basic DNS zone file without feeling lost, describe what each of the five record types does, and understand why choosing the right record matters. I am writing this as a student for other learners, so I will avoid heavy jargon wherever I can. When a technical word is unavoidable, I will explain it right there in plain language and show an example. If you have ever wondered what actually happens between typing a URL and seeing a website, this post is for you.</p>
+
+          <p>First, a brief overview of DNS. DNS stands for <strong>Domain Name System</strong>. It is the internet's way of translating human-friendly names, such as <code>example.com</code>, into the numeric addresses that computers use to talk to each other, such as <code>192.0.2.10</code>. People are good at remembering words; machines are good at using numbers. DNS sits between the two. It is not one giant list stored in one place. It is a distributed system: a hierarchy of servers that each know a small part of the answer, working together through something called a resolver. Because the work is spread across many servers, the system can handle billions of lookups every day without a single central computer doing all the work.</p>
+
+          <p>Second, a brief overview of DNS zone records. A <strong>zone</strong> is a part of the domain name space that is managed by one authority — for example, everything under <code>example.com</code> can be one zone. The zone is stored as a zone file, which is basically a text file containing a list of instructions called <strong>resource records</strong>. Each record follows the same general shape: a name, a time-to-live value, a class, a type, and a value. A typical line looks like this:</p>
+
+          <div class="snippet">
+            <code>www.example.com.   3600   IN   A   192.0.2.10</code>
+          </div>
+          <p class="snippet-caption">Name · TTL in seconds · Class (IN = Internet) · Type · Value</p>
+
+          <p>That single line says: "the name <code>www.example.com</code> should be kept for 3600 seconds, it is an Internet record, its type is A, and its value is the IPv4 address <code>192.0.2.10</code>." The A record is only one type. In this post we will look at A (IPv4 address), AAAA (IPv6 address), MX (mail exchange), TXT (text information) and CNAME (an alias to another name). Together these five cover the everyday questions of a domain: where is the website, where is the email delivered, who owns this domain, and is this name just another name for something else. I will take each one slowly, explain what it is step by step, and then compare them so the differences become clear.</p>
+
+          <p>I should be honest about where this knowledge comes from. I am not a network engineer and I am still learning. Everything below is written from what I have read, tested in my own domain's DNS settings, and then explained back in my own words. That is actually the reason I made this blog: when I can explain something simply and correctly, I know I have understood it. So let us start at the beginning — with what happens when you type an address into your browser.</p>
+        </section>
+
+        <!-- Section 2 -->
+        <section class="post-section" id="how-it-works">
+          <h2>How DNS Works — With a Diagram</h2>
+          <p>Imagine you type <code>www.example.com</code> into your browser and press Enter. Your browser cannot send a web request to a name; it needs an IP address. So its first job is to find the address for that name. Before asking anyone else, it checks its own small memory, called a <strong>DNS cache</strong>. Browsers, operating systems and even routers keep recently used answers for a while. If the answer is still fresh, the browser uses it immediately and skips the rest of the journey. This is why a site you visit often seems to open instantly the second time — the answer was already stored nearby.</p>
+
+          <p>If the answer is not in any local cache, your device sends a question to a <strong>recursive resolver</strong>. This is usually provided by your internet service provider, or you can choose a public one such as <code>1.1.1.1</code> or <code>8.8.8.8</code>. "Recursive" means that the resolver takes responsibility for the whole question: you ask it one question and it keeps working until it brings back a final answer or a clear error. It does not just say "ask someone else" and leave you hanging. This is the part of the process most users never see, but it is the helpful middleman that makes the rest of the system simple for our devices.</p>
+
+          <p>Now the resolver starts walking down the hierarchy. Step one: it asks a <strong>root name server</strong>, known as the root zone (<code>.</code>). The root does not know the IP address of <code>www.example.com</code>, but it knows who manages top-level domains like <code>.com</code>, <code>.org</code> or <code>.np</code>, so it points the resolver to the correct TLD server. Step two: the resolver asks the <code>.com</code> TLD server. That server does not know the final IP either, but it knows which <strong>authoritative name server</strong> is responsible for <code>example.com</code>, so it gives that information. Step three: the resolver asks the authoritative server directly. This server holds the actual zone file with the records, so it can answer with the A or AAAA value for <code>www.example.com</code>. Each server in the chain hands off to a more specific one until the answer is found.</p>
+
+          <div class="diagram" role="img" aria-label="DNS lookup flow: browser, recursive resolver, root server, TLD server, authoritative server, IP address returned to browser">
+            <p class="diagram-title">Diagram: the path of one DNS lookup</p>
+            <div class="flow">
+              <div class="flow-node">You type a name<small>www.example.com</small></div>
+              <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+              <div class="flow-node">Browser &amp; OS cache<small>Is the answer saved already?</small></div>
+              <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+              <div class="flow-node accent">Recursive resolver<small>"I will find it for you"</small></div>
+              <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+              <div class="flow-node">Root server<small>Points to the .com servers</small></div>
+              <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+              <div class="flow-node">TLD server<small>Points to example.com's server</small></div>
+              <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+              <div class="flow-node accent">Authoritative server<small>Reads the zone file</small></div>
+              <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+              <div class="flow-node">IP address<small>Returned and cached by TTL</small></div>
+            </div>
+          </div>
+
+          <p>Step four is the return trip. The authoritative server's answer travels back through the resolver, which stores a copy for a period written in the record called the <strong>TTL</strong> (time to live), measured in seconds. Then the resolver gives the IP address to your browser. Now the browser can finally connect to the web server at that address, request the page, and display the site you wanted. Every web page you open therefore begins with a short conversation like this one, even though it usually finishes in milliseconds and you never notice it.</p>
+
+          <p>There is one useful distinction in the diagram. The conversation between your device and the recursive resolver is called a <strong>recursive query</strong>: your device asks one question and expects a complete answer. The conversations between the resolver and the root, TLD and authoritative servers are usually <strong>iterative queries</strong>: each server gives the best hint it has and the resolver asks the next server itself. If the name does not exist, the authoritative server can return an error such as <code>NXDOMAIN</code>, and the resolver passes that back instead of an address. Caching happens at several points in the chain, which reduces the work for everyone — but it also means that after you change a record, old answers can remain visible until the old TTL expires. That is why I lower the TTL before making a change I want to see quickly, then raise it again afterwards.</p>
+        </section>
+
+        <!-- Section 3 -->
+        <section class="post-section" id="zone-records">
+          <h2>DNS Zone Records and Their Types</h2>
+          <p>A zone file is the set of instructions for a domain. It lives on the authoritative name server and contains lines called resource records. Every record has the same basic fields: the owner name, the TTL, the class (almost always <code>IN</code> for Internet), the record type, and the record data or value. A dot at the end of a name means "this is the full, absolute name"; without the dot, the name is relative to the zone. Two extra records usually appear at the top of a zone: the <code>SOA</code> (start of authority), which holds administrative details and timing values for the zone, and <code>NS</code> records, which list the name servers that are allowed to answer for the zone. After that come the records that do the everyday work. Let us look at the five I wanted to understand first.</p>
+
+          <h3>A record — the IPv4 address</h3>
+          <p>The <strong>A record</strong> is the most basic and most used record. "A" stands for Address, and its job is to map a hostname to an IPv4 address — the familiar four-part number format such as <code>192.0.2.10</code>. When someone visits your site, the final answer they need is usually an A record. Step by step: you create a record with the name <code>www</code> (or <code>@</code> for the bare domain), choose type A, and enter the server's IPv4 address; when a resolver asks for that name, the authoritative server reads this line and returns the address; the browser then connects to that address. Here is what it looks like in a zone file:</p>
+
+          <div class="snippet">
+            <code>example.com.    3600   IN   A   192.0.2.10
+www.example.com. 3600  IN   A   192.0.2.10</code>
+          </div>
+
+          <p>You can have more than one A record for the same name, each pointing to a different server. That allows simple load distribution: when many people visit, different answers can spread the traffic across several machines. The important thing to remember is that an A record always ends in an IPv4 address, never a name and never an IPv6 address. If you move your website to a new host, changing the A record is usually the main step — and because of TTL, the change may take a little time to reach everyone.</p>
+
+          <h3>AAAA record — the IPv6 address</h3>
+          <p>The <strong>AAAA record</strong> (spoken as "quad A") does the same job as the A record, but for IPv6 addresses. IPv6 was created because the internet ran out of available IPv4 addresses. Instead of four decimal numbers, an IPv6 address has eight groups of hexadecimal characters separated by colons, for example <code>2001:db8::1</code>, which is a shortened form allowed by the IPv6 rules. Step by step: you choose the name, set the type to AAAA, and enter the IPv6 address of the server; when a visitor's device supports IPv6, the resolver can return this address and the connection uses the newer protocol. A zone file line looks like this:</p>
+
+          <div class="snippet">
+            <code>www.example.com. 3600 IN AAAA 2001:db8::1</code>
+          </div>
+
+          <p>A hostname can have both an A and an AAAA record at the same time. This is called dual stack: devices that support IPv6 use the AAAA answer, and those that do not fall back to the A answer. When I first saw four A's in a record type I thought it was a typo, but it is simply the naming convention chosen for the IPv6 version of the A record. For a small personal website, IPv4 alone may still work, but adding AAAA makes the site ready for the future and for visitors on modern networks.</p>
+
+          <h3>MX record — where email is delivered</h3>
+          <p>The <strong>MX record</strong>, or Mail Exchange record, tells the internet which mail server should receive email for your domain. It has an extra field called <strong>priority</strong>: a lower number means "try this one first". Step by step: someone sends mail to <code>you@example.com</code>; the sending mail server looks up the MX records for <code>example.com</code>; it finds the server with the lowest priority number and delivers the message there; if that server is unavailable, it tries the next one with a higher number. A typical pair looks like this:</p>
+
+          <div class="snippet">
+            <code>example.com. 3600 IN MX 10 mail.example.com.
+example.com. 3600 IN MX 20 backup.example.com.</code>
+          </div>
+
+          <p>Two rules about MX records confused me at first. First, the value must be a <strong>hostname</strong>, not an IP address — so <code>mail.example.com</code> is valid but <code>192.0.2.10</code> is not. That hostname then needs its own A or AAAA record so it can be resolved. Second, an MX target should not be a CNAME; it should point to a name that has a real address record. If you forget these rules, your website may still load perfectly while your email silently stops arriving. That is why email is often the first thing people notice when a DNS change goes wrong, and why I now double-check my MX records before touching anything else in the zone file.</p>
+
+          <h3>TXT record — free-form text information</h3>
+          <p>The <strong>TXT record</strong> holds text. It was originally meant for human-readable notes about a domain, but today it is mainly used for machine-readable verification and security information. Step by step: you create a TXT record with a name and a quoted text value; another service reads that value to confirm that you really control the domain, or to learn how email for the domain should be handled. For example, Google Search Console asks you to add a TXT record with a long verification string, and email providers use TXT records for SPF:</p>
+
+          <div class="snippet">
+            <code>example.com. 3600 IN TXT "v=spf1 include:_spf.examplemail.com ~all"
+example.com. 3600 IN TXT "google-site-verification=abc123def456"</code>
+          </div>
+
+          <p>You can have several TXT records at the same name, each with a different purpose, and each value is usually wrapped in quotation marks. Besides SPF, TXT records are used for DKIM keys and DMARC policies, which together help receiving mail servers decide whether an email really came from your domain or from someone pretending to be you. Some longer keys are split into multiple quoted strings in one record. I used to think TXT records were optional notes that did not matter much; after learning about email authentication, I understand that they can be just as important as the records that serve a website.</p>
+
+          <h3>CNAME record — an alias to another name</h3>
+          <p>The <strong>CNAME record</strong>, or Canonical Name record, makes one name an alias of another name. Instead of giving an IP address, it says "look up this other name instead". Step by step: someone asks for <code>www.example.com</code>; the server finds a CNAME whose value is <code>example.com</code>; the resolver then starts a second lookup for <code>example.com</code> and gets its A or AAAA record; finally the browser connects to that address. The zone file line is short:</p>
+
+          <div class="snippet">
+            <code>www.example.com. 3600 IN CNAME example.com.</code>
+          </div>
+
+          <p>The biggest advantage is maintenance. If the main domain's address changes, every alias that points to it follows automatically — you edit one A record instead of many. But CNAME comes with strict rules. A name that has a CNAME cannot also have other records at the same name, because the alias must be unambiguous. You should also avoid putting a CNAME at the zone apex (the bare <code>example.com</code>), because the apex normally needs records such as SOA and NS; most providers recommend an A or AAAA record there instead. CNAMEs are ideal for subdomains like <code>www</code>, <code>blog</code> or <code>docs</code> that should follow the same host as the main site. Once I understood this, my zone file suddenly made a lot more sense: one real address record, and several neat aliases pointing to it.</p>
+
+          <p>As a final practical note, all of these records are usually edited in a control panel provided by your domain registrar or hosting company rather than by typing a file by hand. The underlying format is the same, and understanding the format makes the control panel much less intimidating. A misplaced dot, a wrong IP or an MX pointing to an IP instead of a hostname can break a site or email, so I take a screenshot of the old settings before editing, make one change at a time, and lower the TTL in advance when I need the change to appear quickly. Those small habits have saved me more than once.</p>
+        </section>
+
+        <!-- Section 4 -->
+        <section class="post-section" id="differences">
+          <h2>Differences Between Zone Record Types</h2>
+          <p>It is easy to learn each record separately and still mix them up when you are staring at a DNS settings page. So I made myself a simple comparison. The table below puts the five record types side by side: what kind of value each one stores, what it is mainly used for, and one example line. After the table I will explain the most common points of confusion in words, because for me that is where the real understanding came from.</p>
+
+          <div class="table-wrap">
+            <table>
+              <caption>A quick comparison of the five record types covered in this post</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Record</th>
+                  <th scope="col">Value it stores</th>
+                  <th scope="col">Main purpose</th>
+                  <th scope="col">Example</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>A</strong></td>
+                  <td>IPv4 address</td>
+                  <td>Point a name to a web server</td>
+                  <td><code>www &rarr; 192.0.2.10</code></td>
+                </tr>
+                <tr>
+                  <td><strong>AAAA</strong></td>
+                  <td>IPv6 address</td>
+                  <td>Same as A, for newer addresses</td>
+                  <td><code>www &rarr; 2001:db8::1</code></td>
+                </tr>
+                <tr>
+                  <td><strong>MX</strong></td>
+                  <td>Hostname + priority</td>
+                  <td>Route incoming email</td>
+                  <td><code>@ &rarr; 10 mail.example.com.</code></td>
+                </tr>
+                <tr>
+                  <td><strong>TXT</strong></td>
+                  <td>Quoted text</td>
+                  <td>Verification and email security</td>
+                  <td><code>@ &rarr; "v=spf1 ... ~all"</code></td>
+                </tr>
+                <tr>
+                  <td><strong>CNAME</strong></td>
+                  <td>Another hostname</td>
+                  <td>Create an alias of a name</td>
+                  <td><code>www &rarr; example.com.</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>The first difference to understand is between <strong>A and AAAA</strong>. They are almost twins: both map a name to a real address on the internet, and both can exist for the same name at the same time. The only difference is the address family. A uses IPv4, which looks like <code>192.0.2.10</code>, while AAAA uses IPv6, which looks like <code>2001:db8::1</code> and provides vastly more addresses. If you copy an IPv6 value into an A record, or an IPv4 value into an AAAA record, the record will be rejected or simply will not work. So the question is never "which one is better" but "what kind of address does my server have" — and if it has both, create both.</p>
+
+          <p>The second difference, and the one that confused me the most, is between <strong>A and CNAME</strong>. An A record gives a final answer: a name points directly to an IP address. A CNAME gives a direction: a name points to another name, and the lookup continues. Think of an A record as writing your home address on a form, and a CNAME as writing "ask my sister, she knows my address". Because of that extra step, an A record is slightly more direct and is required at the zone apex, while a CNAME is much more convenient when many subdomains should share one address. You cannot have both types on the same name at once. If a name has a CNAME, it cannot also have an A, AAAA, MX or TXT record of its own — the alias must stand alone.</p>
+
+          <p>The third difference is between <strong>MX and the address records</strong>. A and AAAA answer "where is this host?" while MX answers "where does mail for this domain go?" An MX record is special because it carries a priority number and must point to a hostname that itself has an A or AAAA record. It also applies to the domain itself rather than to a specific website name: you create MX at <code>example.com</code>, not at <code>www.example.com</code>. This is why a website can load fine while email fails — the A record for <code>www</code> is correct but the MX record is missing or points to the wrong server. And unlike MX, a CNAME should never be used as the target of an MX record.</p>
+
+          <p>The fourth difference is that <strong>TXT does not route anything</strong>. A, AAAA, MX and CNAME all help a lookup reach somewhere; TXT simply carries information for humans or for other systems to read. You can have many TXT records at one name without creating a conflict, which is why SPF, DKIM verification and site-verification strings can all live side by side. When choosing a record for a task, the rule of thumb I use is: hosting a site at an IP &rarr; A or AAAA; renaming a subdomain to follow another name &rarr; CNAME; receiving email &rarr; MX; proving ownership or configuring mail security &rarr; TXT. The common mistakes are easy to spot once you know the rules: a CNAME at the root domain, an MX pointing to an IP address, a missing dot at the end of a full hostname, and expecting a DNS change to appear instantly even though the old TTL is still in caches.</p>
+        </section>
+
+        <!-- Section 5 -->
+        <section class="post-section" id="importance">
+          <h2>Importance of DNS</h2>
+          <p>The most obvious importance of DNS is that it makes the internet usable for people. Imagine having to remember a string of numbers every time you wanted to check your email, read the news or open your college portal. Names such as <code>example.com</code> are meaningful and easy to share, while IP addresses are designed for machines. DNS lets us keep the friendly name in our browsers, in conversation and in printed material, while the technical address can change behind the scenes. In a very real sense, DNS is the reason the web feels human rather than like a giant spreadsheet of numbers.</p>
+
+          <p>It is also a critical piece of infrastructure. If DNS stops working for a domain, the website can become unreachable even when the web server itself is perfectly healthy, because nobody can find its address. Email can stop arriving for the same reason: sending servers cannot discover your mail server without MX records. I had never thought of a "phone book for the internet" as something that could fail until I read about real outages caused by DNS misconfigurations. A single wrong change in a zone file can affect every student, customer or visitor at once. That is why I now treat DNS changes carefully, check them twice, and keep a note of what the settings looked like before I touched them.</p>
+
+          <p>DNS also gives flexibility and scale. Because the name stays the same while the address can change, I can move my website to a different hosting provider without asking anyone to learn a new address. I only update the A or AAAA record and wait for the old TTL to expire in caches. The same idea supports much larger systems: companies publish several A records for one name to spread traffic, or point a name to a content delivery network so visitors are served from a server near them. Aliases made with CNAME let an organisation manage one address record and let dozens of subdomains follow it. Without this layer of indirection, changing a server would mean changing something for every single user.</p>
+
+          <p>There is an important security side too. Because DNS decides where your traffic goes, attackers have tried to poison caches or redirect names to fake sites. DNSSEC was created to add cryptographic signing so that answers can be verified rather than trusted blindly. TXT records carry SPF, DKIM and DMARC information that helps receiving mail servers detect spoofed email, which matters to a student applying for internships or anyone who relies on email. At the same time, DNS is one of the first places a careful administrator looks during a security check: unexpected MX records can mean someone is intercepting mail, and a strange CNAME can point visitors somewhere they did not intend. Learning the records therefore teaches you to notice when something looks wrong.</p>
+
+          <p>For me personally, DNS is important because it connects almost every subject I am studying in BCA. It touches networking, operating systems, web hosting, security and even basic programming logic through the idea of a distributed lookup. When I first opened my domain settings I saw only confusing abbreviations; now I see a small, logical system with clear roles for each record. That shift — from fear to understanding — is the reason I wanted to write this post. If you are a student like me, I would say that learning DNS is one of the highest-value afternoons you can spend, because it turns a mysterious step of the internet into something you can actually reason about and explain to someone else.</p>
+        </section>
+
+        <!-- Section 6 -->
+        <section class="post-section" id="conclusion">
+          <h2>Conclusion</h2>
+          <p>When I started this blog, I only wanted to remember how to publish my first website. Writing this post made me slow down and answer a better question: what really happens after I type a domain name? I began with a browser checking its cache, followed the question through a recursive resolver, the root servers, the TLD servers and finally the authoritative server that reads the zone file, and arrived back at an IP address my browser can use. The diagram in this post is the version I drew for myself when the sequence finally clicked, and I hope it makes the journey click for you too.</p>
+
+          <p>Then we looked at the records that live in that zone file. An <strong>A</strong> record points a name to an IPv4 address and <strong>AAAA</strong> does the same for IPv6. An <strong>MX</strong> record tells the world where to deliver your email, using priority numbers and a hostname target. A <strong>TXT</strong> record carries text used for verification and email security such as SPF. A <strong>CNAME</strong> record turns one name into an alias of another, which keeps things tidy but comes with rules about where it can be used. Comparing them side by side showed me that they are not random letters: each one answers a specific question, and choosing the right one depends on what you are trying to achieve.</p>
+
+          <p>I am still a learner, so this is not the end of the topic for me. The next things on my list are DNSSEC, how hosting providers manage zones automatically, and how cloud platforms use DNS together with load balancers. I also want to practise reading real zone files with tools like <code>nslookup</code> and <code>dig</code>, because seeing the answers live makes the theory much easier to trust. When I understand those, I will write another post here in the same simple style — first in my own notes, then public — so that the learning stays honest and useful.</p>
+
+          <p>If you have reached this far, thank you for reading a BCA student's notes all the way to the end. My honest advice is to open your own domain's DNS settings (or a practice zone if you do not have one) and try to identify each record we discussed. Change nothing until you are sure, but look carefully. Once you can explain what each line does, DNS stops being a page of confusing abbreviations and becomes one of the clearest examples of how the internet is designed. That moment is worth the effort, and this blog exists to help you get there. &larr; <a href="index.html">Back to the homepage</a></p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 Om Bdr Adhikari&mdash; About DNS, DNS Zone Records(Mx,A,AAA,Txt,Cname)</p>
+    </div>
+  </footer>
+
+</body>
+</html>

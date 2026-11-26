@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Personal blog of Om Bdr Adhikari, a BCA student from Nepal, documenting DNS, how DNS works, and DNS zone records such as A, AAAA, MX, TXT and CNAME.">
+  <title>Om Bdr Adhikari — Learning DNS, One Record at a Time</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Sticky navigation -->
+  <header class="site-header">
+    <nav class="container navbar" aria-label="Main navigation">
+      <a class="brand" href="index.html">Om Bdr Adhikari<span class="brand-dot">.</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html" aria-current="page">Home</a></li>
+        <li><a href="blog.html">Blog</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Hero / header -->
+  <section class="hero">
+    <div class="container">
+      <span class="hero-tag">My first website · My first deep dive</span>
+      <h1>Om Bdr Adhikari</h1>
+      <p class="hero-subtitle">BCA Student | Web Learner | Nepal</p>
+      <p>I am learning the web from the ground up, and this is where I write down what I understand — starting with the system that turns a domain name into a website: DNS.</p>
+    </div>
+  </section>
+
+  <!-- Introduction and sidebar -->
+  <main>
+    <section class="section">
+      <div class="container intro-grid">
+        <div class="intro-text">
+          <span class="card-label">A small introduction</span>
+          <h2>Hi, I'm Om Bahadur Adhikari.</h2>
+          <p>I'm 21 years old and currently studying BCA (Bachelor of Computer Applications). This blog documents my journey of building and publishing my first website. I started it because I wanted to learn how the internet actually works, not just how to make a page look nice. Every time I get stuck on something, I read, experiment, and then write it here in my own words so that I can remember it — and maybe help another student who is at the same stage.</p>
+          <p>My first challenge was surprisingly simple to say and difficult to understand: I had a domain name, but I did not really know how a browser found my site from that name. That question led me to DNS, and then to DNS zone records. I learned that behind every clean address like <code>example.com</code> there is a set of small, precise instructions telling the internet where to go, where to deliver email, and how to verify who owns the domain.</p>
+          <p>So this blog is a learning notebook that became public. I write in a simple, honest way: what the thing is, why it exists, what each part means, and how I understood it as a student. If you are also in BCA, or just curious about what happens after you type a URL and press Enter, you are in the right place. Start with the latest post below, and feel free to read it slowly — I did.</p>
+        </div>
+
+        <aside aria-label="Blog highlights">
+          <article class="card post-card">
+            <span class="card-label">Latest post</span>
+            <h3><a href="blog.html">About DNS and how it works and DNS Zone records (Mx, A, AAA, Txt, Cname)</a></h3>
+            <p class="post-meta">Published 2026 · By Om Bdr Adhikari · 8 min read</p>
+            <p>A student-friendly walkthrough of what happens when you type a website address, followed by a clear explanation of A, AAAA, MX, TXT and CNAME records with real examples.</p>
+            <a class="read-link" href="blog.html">Read the full post &rarr;</a>
+          </article>
+
+          <article class="card">
+            <span class="card-label">Topics covered</span>
+            <h3>What's inside</h3>
+            <ul class="topic-list">
+              <li><strong>DNS</strong> — what it is and how it works step by step</li>
+              <li><strong>DNS Zone Records</strong> — the instructions stored for a domain</li>
+            </ul>
+            <div class="chips" aria-label="Record types covered">
+              <span class="chip">A</span>
+              <span class="chip">AAAA</span>
+              <span class="chip">MX</span>
+              <span class="chip">TXT</span>
+              <span class="chip">CNAME</span>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section-soft">
+      <div class="container">
+        <span class="card-label">Why I wrote it</span>
+        <h2>Learning in public, one article at a time.</h2>
+        <p class="lead">I am not an expert, and I am not pretending to be one. I am a BCA student who wanted to understand the invisible steps between a domain name and a working website. Writing this down helps me check whether I truly understand the topic: if I cannot explain a record type in plain language, I know I need to study it again.</p>
+        <p>That is why this post includes a simple diagram, a comparison table, and examples written out as real zone-file lines. It is the kind of explanation I wish I had found when I first opened my domain's DNS settings and saw a page full of unfamiliar letters and numbers.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 Om Bdr Adhikari&mdash; About DNS, DNS Zone Records(Mx,A,AAA,Txt,Cname)</p>
+    </div>
+  </footer>
+
+</body>
+</html>
